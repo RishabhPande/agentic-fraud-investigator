@@ -8,6 +8,7 @@ store / graph database; the agent interface stays the same.
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict, deque
 from copy import deepcopy
 
@@ -24,6 +25,10 @@ class TransactionStore:
         self._txns: dict[str, list[dict]] = defaultdict(list)
 
     def add(self, account_id: str, txn: dict) -> None:
+        # One NaN amount would turn the account's average into NaN for good.
+        for name in ("amount", "timestamp"):
+            if name in txn and not math.isfinite(txn[name]):
+                raise ValueError(f"transaction {name} must be a finite number")
         self._txns[account_id].append(deepcopy(txn))
 
     def history(self, account_id: str) -> list[dict]:
