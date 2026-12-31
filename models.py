@@ -6,6 +6,7 @@ these objects; the Orchestrator threads them together into a Case.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 
@@ -26,6 +27,12 @@ class Alert:
     account_country: str  # account domicile (ISO-2)
     account_age_days: int
     prior_chargebacks: int = 0
+
+    def __post_init__(self) -> None:
+        # NaN compares False everywhere, so it would pass through as low risk.
+        for name in ("amount", "timestamp"):
+            if not math.isfinite(getattr(self, name)):
+                raise ValueError(f"alert {name} must be a finite number")
 
 
 @dataclass
