@@ -133,8 +133,16 @@ class AnthropicLLM(LLMClient):
 
 
 def get_llm() -> LLMClient:
-    """Factory: picks the backend from AGENT_LLM_BACKEND (default 'mock')."""
-    backend = os.environ.get("AGENT_LLM_BACKEND", "mock").lower()
+    """Factory: picks the backend from AGENT_LLM_BACKEND (default 'mock').
+
+    An unrecognized name raises ValueError, so a typo cannot silently
+    produce mock reports in place of real ones.
+    """
+    backend = os.environ.get("AGENT_LLM_BACKEND", "").strip().lower()
     if backend == "anthropic":
         return AnthropicLLM()
-    return MockLLM()
+    if backend in ("", "mock"):
+        return MockLLM()
+    raise ValueError(
+        f"unknown AGENT_LLM_BACKEND {backend!r}; use 'mock' or 'anthropic'"
+    )
